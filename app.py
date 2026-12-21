@@ -54,7 +54,9 @@ TANIMBAR_EXTRA_EMPS = [
 ]
 
 def _load_dotenv_file():
-    env_path = os.path.join(BASE_DIR, ".env")
+    env_path = os.path.join(BASE_DIR, "config.local")
+    if not os.path.isfile(env_path):
+        env_path = os.path.join(BASE_DIR, ".env")
     if not os.path.isfile(env_path):
         return
     try:

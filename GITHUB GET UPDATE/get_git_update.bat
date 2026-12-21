@@ -10,7 +10,7 @@ set "BRANCH=main"
 
 echo ============================================================
 echo   SISMI - AMBIL UPDATE TERBARU DARI GITHUB
-echo   (Folder data/, venv/, dan .env 100%% AMAN tidak tertimpa)
+echo   (Folder data/, venv/, dan config.local 100%% AMAN tidak tertimpa)
 echo ============================================================
 echo.
 
@@ -95,7 +95,7 @@ if not defined SRC_ROOT (
 )
 
 echo [INFO] Menyalin file pembaruan (data/, venv/, .env tetap dipertahankan)...
-robocopy "!SRC_ROOT!" "%APP_DIR%" /E /XD "data" "venv" ".git" "_tmp_git_update" /XF ".env" "github_repo.conf" >nul
+robocopy "!SRC_ROOT!" "%APP_DIR%" /E /XD "data" "venv" ".git" "_tmp_git_update" /XF "config.local" ".env" "github_repo.conf" >nul
 set "RC=%errorlevel%"
 rmdir /s /q "%TMP_DIR%"
 

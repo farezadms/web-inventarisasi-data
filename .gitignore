@@ -1,4 +1,4 @@
-# === DATA PRIBADI & DATABASE (JANGAN PERNAH DI-PUSH KE GITHUB PUBLIK) ===
+# === DATA PRIBADI & DATABASE (TIDAK PERNAH DI-PUSH KE GITHUB) ===
 data/*
 !data/.gitkeep
 *.db
@@ -7,12 +7,12 @@ data/*
 *.sqlite
 *.sqlite3
 
-# === ENVIRONMENT & SECRET ===
+# === KONFIGURASI LOKAL & VIRTUAL ENVIRONMENT ===
+config.local
 .env
 .env.local
 venv/
 .venv/
-env/venv/
 
 # === PYTHON CACHE ===
 __pycache__/

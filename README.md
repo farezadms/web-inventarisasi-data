@@ -19,7 +19,7 @@ SISMI-BMKG/
 ├── templates/                 # Template HTML
 ├── static/                    # CSS, JS, dan aset supergrafis
 ├── data/                      # Database & upload lokal (otomatis di-ignore oleh Git)
-├── env/                       # Skrip reset darurat password Admin (Windows & Linux/macOS)
+├── tools/                     # Skrip utilitas & reset darurat password Admin
 ├── GITHUB/                    # Skrip developer untuk push update versi ke GitHub
 └── GITHUB GET UPDATE/         # Skrip server/pengguna untuk tarik update (Git atau ZIP)
 ```
@@ -41,8 +41,8 @@ chmod +x run.sh
 > - Admin: `superadmin` / `bmkg2026`
 > - Pegawai: `pegawai` / `pegawai123`
 >
-> Sistem otomatis meminta ganti password saat login pertama. Untuk pemulihan darurat di PC Server, jalankan `env/reset_pass.bat` (Windows) atau `env/reset_pass.sh` (Linux/macOS).
+> Sistem otomatis meminta ganti password saat login pertama. Untuk pemulihan darurat di PC Server, jalankan `tools/reset_pass.bat` (Windows) atau `tools/reset_pass.sh` (Linux/macOS).
 
 ## Alur Update via GitHub (Cross-OS)
-- **Untuk Developer (Push Update):** Jalankan `GITHUB/update_version.bat` (Windows) atau `GITHUB/update_version.sh` (Linux/macOS). Folder `data/`, `venv/`, dan `.env` otomatis dilindungi `.gitignore` sehingga tidak pernah ikut terunggah.
-- **Untuk PC Server / Pengguna (Tarik Update):** Jalankan `GITHUB GET UPDATE/get_git_update.bat` (Windows) atau `GITHUB GET UPDATE/get_git_update.sh` (Linux/macOS). Bekerja otomatis baik menggunakan `git pull` maupun unduh arsip `.zip` langsung (tanpa perlu memasang Git), serta **tidak menimpa** folder `data/`, `venv/`, maupun `.env`.
+- **Untuk Developer (Push Update):** Jalankan `GITHUB/update_version.bat` (Windows) atau `GITHUB/update_version.sh` (Linux/macOS). Folder `data/`, `venv/`, dan `config.local` otomatis dilindungi `.gitignore` sehingga tidak pernah ikut terunggah.
+- **Untuk PC Server / Pengguna (Tarik Update):** Jalankan `GITHUB GET UPDATE/get_git_update.bat` (Windows) atau `GITHUB GET UPDATE/get_git_update.sh` (Linux/macOS). Bekerja otomatis baik menggunakan `git pull` maupun unduh arsip `.zip` langsung (tanpa perlu memasang Git), serta **tidak menimpa** folder `data/`, `venv/`, maupun `config.local`.

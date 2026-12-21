@@ -57,6 +57,7 @@ if not defined ORIGIN_URL (
 REM Pastikan folder sensitif tidak pernah masuk staging
 git rm -r --cached data >nul 2>&1
 git rm -r --cached venv >nul 2>&1
+git rm --cached config.local >nul 2>&1
 git rm --cached .env >nul 2>&1
 
 echo.

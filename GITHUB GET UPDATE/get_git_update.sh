@@ -9,7 +9,7 @@ BRANCH="main"
 
 echo "============================================================"
 echo "  SISMI - AMBIL UPDATE TERBARU DARI GITHUB (Linux / macOS)"
-echo "  (Folder data/, venv/, dan .env 100% AMAN tidak tertimpa)"
+echo "  (Folder data/, venv/, dan config.local 100% AMAN tidak tertimpa)"
 echo "============================================================"
 echo ""
 
@@ -88,7 +88,7 @@ python3 - "$SRC_ROOT" "$APP_DIR" <<'PY'
 import os, sys, shutil
 src, dst = sys.argv[1], sys.argv[2]
 SKIP_DIRS = {"data", "venv", ".git", "_tmp_git_update"}
-SKIP_FILES = {".env", "github_repo.conf"}
+SKIP_FILES = {"config.local" ".env", "github_repo.conf"}
 for root, dirs, files in os.walk(src):
     rel = os.path.relpath(root, src)
     parts = [] if rel == "." else rel.split(os.sep)
@@ -105,7 +105,7 @@ for root, dirs, files in os.walk(src):
 PY
 
 rm -rf "$TMP_DIR"
-chmod +x "$APP_DIR/run.sh" "$APP_DIR/env/reset_pass.sh" "$APP_DIR/GITHUB/update_version.sh" "$APP_DIR/GITHUB GET UPDATE/get_git_update.sh" 2>/dev/null || true
+chmod +x "$APP_DIR/run.sh" "$APP_DIR/tools/reset_pass.sh" "$APP_DIR/GITHUB/update_version.sh" "$APP_DIR/GITHUB GET UPDATE/get_git_update.sh" 2>/dev/null || true
 
 if [ -x "venv/bin/pip" ]; then
   echo "[INFO] Memperbarui dependensi Python..."

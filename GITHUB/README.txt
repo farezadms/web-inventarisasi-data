@@ -6,5 +6,5 @@ FOLDER GITHUB (KHUSUS PC DEVELOPER)
 Fungsi:
 1. Pertama kali dijalankan, akan meminta URL repo GitHub Anda lalu menyimpannya
    otomatis ke Git remote dan ke `GITHUB GET UPDATE/github_repo.conf`.
-2. Otomatis memastikan folder `data/`, `venv/`, dan `.env` TIDAK ikut terunggah.
+2. Otomatis memastikan folder `data/`, `venv/`, dan `config.local` TIDAK ikut terunggah.
 3. Melakukan `git add`, `git commit`, dan `git push` ke branch `main`.

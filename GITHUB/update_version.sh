@@ -47,6 +47,7 @@ fi
 # Pastikan data/, venv/, .env tidak pernah ikut ke GitHub
 git rm -r --cached data >/dev/null 2>&1 || true
 git rm -r --cached venv >/dev/null 2>&1 || true
+git rm --cached config.local >/dev/null 2>&1 || true
 git rm --cached .env >/dev/null 2>&1 || true
 
 echo ""
