@@ -1302,12 +1302,34 @@ def api_server_time():
     })
 
 
+@app.route("/brand/icon.png")
+@app.route("/brand/icon")
 @app.route("/brand/smi-logo.png")
 def brand_logo():
-    logo_path = os.path.join(BASE_DIR, "templates", "smi-logo.png")
-    if not os.path.isfile(logo_path):
-        abort(404)
-    return send_file(logo_path, mimetype="image/png")
+    candidates = [
+        "icon.png",
+        "icon.jpg",
+        "icon.jpeg",
+        "icon.webp",
+        "icon.svg",
+        "smi-logo.png",
+        "smi-logo.jpg",
+        "smi-logo.webp",
+    ]
+    mime_map = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".svg": "image/svg+xml",
+    }
+    tpl_dir = os.path.join(BASE_DIR, "templates")
+    for name in candidates:
+        logo_path = os.path.join(tpl_dir, name)
+        if os.path.isfile(logo_path):
+            ext = os.path.splitext(name)[1].lower()
+            return send_file(logo_path, mimetype=mime_map.get(ext, "image/png"))
+    abort(404)
 
 
 @app.route("/")

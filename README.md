@@ -72,11 +72,14 @@ Proyek ini dapat digunakan ulang oleh instansi atau tim lain dengan nama aplikas
 
 1. **Nama Aplikasi & Judul Halaman (`templates/index.html`):**
    - Ubah teks `SISMI` dan `Sistem Inventarisasi Stasiun Geofisika Saumlaki` pada tag `<title>`, halaman login, topbar, dan sidebar.
-2. **Logo Aplikasi (`templates/smi-logo.png`):**
-   - Ganti file `templates/smi-logo.png` dengan logo instansi Anda (format PNG transparan, disarankan ukuran persegi seperti 512x512 px).
+2. **Logo / Ikon Aplikasi (`templates/icon.png`):**
+   - Letakkan file logo instansi Anda di folder `templates/` dengan nama `icon.png` (mendukung juga `icon.jpg`, `icon.jpeg`, `icon.webp`, `icon.svg`, serta tetap kompatibel dengan nama lama `smi-logo.png`). Disarankan ukuran persegi seperti 512x512 px.
 3. **Judul Jendela Desktop (`desktop_app.py`):**
    - Ubah teks `title="SISMI - ..."` pada fungsi `main()`.
 4. **Nama Instansi Default & Issuer 2FA (`app.py`):**
    - Ubah `issuer="SISMI BMKG"` pada fungsi `build_otpauth_uri` jika ingin nama aplikasi di Google Authenticator ikut berubah.
    - Ubah nilai default UPT `Stasiun Geofisika Saumlaki` pada `templates/index.html` dan `static/js/app.js`.
    - (Opsional) Kosongkan daftar `TANIMBAR_EXTRA_EMPS` di bagian atas `app.py` sebelum menjalankan pertama kali agar database pegawai dimulai dari kondisi kosong.
+
+## Panduan Teknis, Keamanan & Prompting GitHub
+Detail lengkap mengenai arsitektur sistem, standar keamanan, alur deploy, serta pedoman prompting untuk pengembangan lanjutan tersedia di file [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md).
