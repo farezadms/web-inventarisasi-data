@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SISMI - Sistem Inventarisasi Stasiun Geofisika Saumlaki</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/brand/smi-logo.png" />
+  <link rel="stylesheet" href="/static/css/style.css?v=31" />
+  <link rel="stylesheet" href="/static/css/liquid-glass-theme.css?v=42" />
+</head>
+<body>
+  <div class="bmkg-supergrafis-watermark bmkg-wm-tl" aria-hidden="true"></div>
+  <div class="bmkg-supergrafis-watermark bmkg-wm-br" aria-hidden="true"></div>
+  <section id="loginView" class="login-screen">
+    <button type="button" class="login-theme-btn" id="btnLoginThemeToggle" title="Dark Mode" aria-label="Ganti Mode Tampilan">
+      <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+    </button>
+    <div class="login-card" id="loginCard">
+      <div class="login-brand">
+        <div class="brand-logo-wrap">
+          <img src="/brand/smi-logo.png" alt="SISMI" class="brand-logo-img" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+          <div class="brand-mark hidden">BMKG</div>
+        </div>
+        <div>
+          <h1>SISMI</h1>
+          <p>Sistem Inventarisasi Stasiun Geofisika Saumlaki</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" autocomplete="username" placeholder="Username" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required />
+        </div>
+        <div id="loginError" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="loginSubmitBtn">Masuk</button>
+        
+      </form>
+
+      <form id="login2faForm" class="form-stack hidden">
+        <div class="twofa-prompt">
+          <strong>Verifikasi 2FA</strong>
+          <p class="muted-sm">Masukkan 6 digit kode dari aplikasi authenticator.</p>
+        </div>
+        <div class="field">
+          <label for="login2faCode">Kode 6 Digit</label>
+          <input id="login2faCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" class="otp-input" required />
+        </div>
+        <div id="login2faError" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Verifikasi</button>
+        <button type="button" class="btn btn-ghost btn-full btn-sm" id="btnBackToLogin">Kembali</button>
+      </form>
+
+      <div id="loginSuccessState" class="login-success hidden">
+        <svg class="checkmark-svg" viewBox="0 0 52 52" aria-hidden="true">
+          <circle class="checkmark-circle" cx="26" cy="26" r="24" fill="none" />
+          <path class="checkmark-check" fill="none" d="M14.5 27.2l7.2 7.2 16-16.4" />
+        </svg>
+        <div class="login-success-text">Login Berhasil</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="hamburger-btn" id="btnSidebarToggle" aria-label="Menu Navigasi" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="brand-chip">
+          <img src="/brand/smi-logo.png" alt="SISMI" class="topbar-logo-img" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+          <span class="brand-dot hidden"></span>
+          <strong>SISMI</strong>
+        </div>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <span id="topbarPageLabel" class="topbar-page-label">Struktur Organisasi</span>
+        <span class="topbar-sep clock-sep" aria-hidden="true"></span>
+        <div id="serverClock" class="server-clock" title="Waktu Server Standar ISO (WIB / WIT)">
+          <span id="clockWib">--:--:-- WIB</span>
+          <span class="clock-slash">/</span>
+          <span id="clockWit">--:--:-- WIT</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap" id="globalSearchWrap">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="searchInput" type="text" placeholder="Cari nama, NIP, SK, surat..." autocomplete="off" />
+            <button type="button" id="btnClearSearch" class="search-clear hidden" aria-label="Hapus">&times;</button>
+          </div>
+          <div id="searchDropdown" class="search-dropdown hidden"></div>
+        </div>
+        <button type="button" class="theme-toggle-btn" id="btnThemeToggle" title="Dark Mode" aria-label="Ganti Mode Tampilan">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="navDrawerBackdrop" class="drawer-backdrop hidden"></div>
+    <aside id="navDrawer" class="nav-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-brand">
+          <div class="brand-logo-wrap sm">
+            <img src="/brand/smi-logo.png" alt="SISMI" class="brand-logo-img sm" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+            <div class="brand-mark sm hidden">BMKG</div>
+          </div>
+          <div>
+            <strong>SISMI</strong>
+            <div class="drawer-sub">Stasiun Geofisika Saumlaki</div>
+          </div>
+        </div>
+        <button type="button" class="icon-close dark" id="btnCloseDrawer" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-section-label">Menu Utama</div>
+        <button type="button" class="drawer-item active" data-drawer-tab="struktur">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="3" width="6" height="5" rx="1"></rect>
+            <rect x="3" y="15" width="6" height="5" rx="1"></rect>
+            <rect x="15" y="15" width="6" height="5" rx="1"></rect>
+            <path d="M12 8v4m0 0H6v3m6-3h6v3"></path>
+          </svg>
+          <span>Struktur Organisasi</span>
+        </button>
+        <button type="button" class="drawer-item" data-drawer-tab="kategori">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Kategori Surat</span>
+        </button>
+        <button type="button" class="drawer-item" data-drawer-tab="umum">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+            <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+          </svg>
+          <span class="flex-1">Arsip Umum</span>
+          <span id="drawerOrphanCount" class="drawer-status-pill hidden">0</span>
+        </button>
+        <button type="button" class="drawer-item" data-drawer-tab="bukutamu">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <line x1="8" y1="7" x2="16" y2="7"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+          <span>Buku Tamu</span>
+        </button>
+
+      </div>
+      <div class="drawer-footer">
+        <div class="drawer-settings-wrap">
+          <div id="drawerSettingsMenu" class="drawer-settings-menu" aria-hidden="true">
+            <div class="drawer-settings-inner">
+              <button type="button" class="drawer-item superadmin-only hidden" data-drawer-tab="akun">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Manajemen Akun</span>
+              </button>
+              <button type="button" class="drawer-item" data-drawer-tab="logs">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="13" y2="17"></line>
+                </svg>
+                <span>Log Aktivitas</span>
+              </button>
+              <div class="drawer-divider"></div>
+              <button type="button" class="drawer-item" id="drawerThemeSettingsBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                </svg>
+                <span class="flex-1">Tema</span>
+                <span id="drawerThemeStylePill" class="drawer-status-pill">Default</span>
+              </button>
+              <button type="button" class="drawer-item" id="drawerThemeBtn">
+                <svg class="drawer-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg class="drawer-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="5"></circle>
+                  <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                  <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <span id="drawerThemeText" class="flex-1">Dark Mode</span>
+              </button>
+              <button type="button" class="drawer-item" id="drawerMyAccountBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span class="flex-1">Akun Saya</span>
+                <span id="drawerTwofaPill" class="drawer-status-pill" title="Status Keamanan 2FA">2FA Off</span>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="drawer-settings-trigger" id="btnToggleSettingsMenu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span class="flex-1">Pengaturan</span>
+            <svg class="settings-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="drawer-user-box" id="drawerUserBox" title="Buka Pengaturan Akun Saya">
+          <span class="drawer-user-label">Anda login sebagai</span>
+          <span class="drawer-user-row">
+            <strong id="userFullName" class="drawer-user-name">-</strong>
+            <span id="userRoleBadge" class="role-badge">-</span>
+          </span>
+        </button>
+        <button type="button" class="drawer-item danger" id="drawerLogoutBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="tab-struktur" class="tab-panel active">
+        <div id="profileStatusBanner" class="profile-status-banner hidden">
+          <div class="profile-status-left">
+            <span class="profile-status-dot" aria-hidden="true"></span>
+            <span id="profileStatusText">Profil Anda belum terdaftar di struktur organisasi.</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-xs" id="btnOpenOnboardingFromBanner">Lengkapi Data Diri</button>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="segmented" id="viewModeSwitch">
+              <span class="seg-thumb" id="viewModeThumb" aria-hidden="true"></span>
+              <button type="button" class="seg-btn active" data-mode="org">Bagan Organisasi</button>
+              <button type="button" class="seg-btn" data-mode="grid">Semua Pegawai</button>
+            </div>
+            <select id="filterDivision" class="select-compact">
+              <option value="">Semua Divisi</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-outline btn-sm superadmin-only hidden" id="btnAddDivision">+ Divisi</button>
+            <button class="btn btn-primary btn-sm superadmin-only hidden" id="btnAddEmployee">+ Pegawai</button>
+          </div>
+        </div>
+
+        <div id="orgWorkspace" class="workspace-split">
+          <div class="workspace-left" id="workspaceLeft">
+            <div id="orgCanvas" class="org-canvas"></div>
+            <div id="gridCanvas" class="flat-grid hidden"></div>
+          </div>
+
+          <aside id="drhPanel" class="workspace-right" aria-hidden="true">
+            <div class="drh-panel-card">
+              <div class="drh-banner">
+                <div class="drh-head-left">
+                  <button type="button" id="drhAvatarBtn" class="drh-avatar" title="Lihat foto utuh"></button>
+                  <div class="drh-title-block">
+                    <div class="drh-div-row">
+                      <span id="drhDivBadge" class="pill-badge"></span>
+                      <span id="drhMutasiBadge" class="pill-badge badge-mutasi hidden">Mutasi</span>
+                      <span id="drhAccessBadge" class="pill-badge badge-muted hidden"></span>
+                      <select id="drhQuickDivSelect" class="inline-select superadmin-only hidden" title="Pindah divisi"></select>
+                    </div>
+                    <h2 id="drhNama">-</h2>
+                    <div id="drhJabatan" class="drh-sub">-</div>
+                  </div>
+                </div>
+                <div class="drh-head-actions">
+                  <button class="btn btn-outline btn-xs" id="btnEditCurrentEmp">Edit</button>
+                  <button class="btn btn-danger-outline btn-xs superadmin-only hidden" id="btnDeleteCurrentEmp">Hapus</button>
+                  <button class="icon-close dark" id="btnCloseDrhPanel" aria-label="Tutup">&times;</button>
+                </div>
+              </div>
+
+              <div class="drh-body">
+                <div class="drh-grid">
+                  <div class="drh-item"><span>NIP</span><strong id="drhNip">-</strong></div>
+                  <div class="drh-item"><span>Pangkat / Golongan</span><strong id="drhPangkat">-</strong></div>
+                  <div class="drh-item"><span>UPT</span><strong id="drhUpt">-</strong></div>
+                  <div class="drh-item"><span>TMT Pegawai</span><strong id="drhTmtCpns">-</strong></div>
+                  <div class="drh-item drh-item-wide"><span>Masa Kerja</span><strong id="drhMasaKerja">-</strong></div>
+                </div>
+
+                <div class="section-block">
+                  <div class="section-row">
+                    <h3>Surat Terbaru</h3>
+                    <button class="btn btn-primary btn-xs" id="btnUploadDoc">+ Unggah Surat</button>
+                  </div>
+                  <div id="latestDocsList" class="latest-docs-grid"></div>
+                </div>
+
+                <div class="reveal-wrap">
+                  <button id="btnToggleOtherDocs" class="btn-reveal" type="button" aria-expanded="false">
+                    <span class="reveal-left">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                      </svg>
+                      <span id="btnToggleLabel">Tampilkan Berkas Lain</span>
+                      <span id="totalDocsPill" class="count-pill">0</span>
+                    </span>
+                    <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+
+                  <div id="otherDocsDrawer" class="collapsible">
+                    <div class="collapsible-inner">
+                      <div id="categoryFilterPills" class="cat-pills"></div>
+                      <div id="groupedDocsContainer" class="grouped-docs"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="drhMutasiFooter" class="drh-mutasi-footer superadmin-only hidden">
+                <span id="drhMutasiInfo" class="drh-mutasi-info hidden"></span>
+                <label class="mutasi-switch-wrap" for="drhMutasiToggle">
+                  <span class="mutasi-switch-label">Mutasi</span>
+                  <input id="drhMutasiToggle" type="checkbox" class="mutasi-switch-input" />
+                  <span class="mutasi-switch-track"><span class="mutasi-switch-knob"></span></span>
+                </label>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="tab-kategori" class="tab-panel hidden">
+        <div class="panel-head">
+          <h2>Kategori Surat</h2>
+          <button class="btn btn-primary btn-sm" id="btnAddCategory">+ Kategori</button>
+        </div>
+        <div id="catWorkspace" class="cat-workspace">
+          <div id="categoryList" class="cat-sidebar"></div>
+          <div id="categoryDetailPane" class="cat-detail-pane">
+            <div class="empty-state">Pilih kategori surat untuk melihat daftar berkas dan pegawai.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-umum" class="tab-panel hidden">
+        <div class="panel-head">
+          <div>
+            <h2>Arsip Umum</h2>
+            <p class="muted-sm" style="margin-top:3px">Dokumen tanpa pemilik tersimpan di kategori <strong>Lain-lain</strong> dan dapat dipindahkan ke profil pegawai.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnUploadOrphanDoc">+ Unggah Berkas</button>
+        </div>
+
+        <div class="log-toolbar">
+          <input id="orphanSearchInput" type="text" class="log-input" placeholder="Cari judul, nomor surat, nama berkas, atau pengunggah..." />
+          <input id="orphanDateFilter" type="date" class="select-compact" />
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="btnResetOrphanFilters">Reset</button>
+          <span class="mini-pill" id="orphanTotalBadge">0 berkas</span>
+        </div>
+
+        <div id="orphanListCard" class="cat-detail-pane">
+          <div class="empty-state">Belum ada berkas tanpa pemilik.</div>
+        </div>
+        <div id="orphanPaginationBar" class="pagination-bar hidden"></div>
+      </section>
+
+      <section id="tab-bukutamu" class="tab-panel hidden">
+        <div class="panel-head">
+          <div>
+            <h2>Buku Tamu</h2>
+            <p id="gbSyncStatusText" class="muted-sm" style="margin-top:3px">Sinkronisasi terakhir pukul: -</p>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-outline btn-sm" id="btnGuestbookQr">QR &amp; Sinkron</button>
+            <button type="button" class="btn btn-outline btn-icon-action" id="btnGuestbookSync" title="Sinkronisasi Sekarang" aria-label="Sinkronisasi Buku Tamu">
+              <svg class="refresh-spin-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </button>
+            <a href="#" target="_blank" rel="noopener" class="btn btn-sheet btn-sm" id="btnOpenSpreadsheet" title="Buka Google Sheets Buku Tamu">
+              <span>Spreadsheets</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="log-stats-grid">
+          <div class="log-stat-card">
+            <span>Total Tamu</span>
+            <strong id="statGbTotal">0</strong>
+          </div>
+          <div class="log-stat-card">
+            <span>Tamu Hari Ini</span>
+            <strong id="statGbToday">0</strong>
+          </div>
+          <div class="log-stat-card">
+            <span>Tamu Bulan Ini</span>
+            <strong id="statGbMonth">0</strong>
+          </div>
+        </div>
+
+        <div class="log-toolbar">
+          <input id="gbSearchInput" type="text" class="log-input" placeholder="Cari nama lengkap, asal, keperluan, atau nomor HP..." />
+          <input id="gbDateFilter" type="date" class="select-compact" />
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="btnResetGbFilters">Reset</button>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table log-table">
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Nama Lengkap</th>
+                <th>Asal</th>
+                <th>Keperluan</th>
+                <th>Nomor yang Bisa Dihubungi</th>
+                <th class="text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="guestbookTableBody"></tbody>
+          </table>
+        </div>
+        <div id="gbPaginationBar" class="pagination-bar hidden"></div>
+      </section>
+
+      <section id="tab-akun" class="tab-panel hidden">
+        <div class="panel-head">
+          <h2>Manajemen Akun</h2>
+          <button class="btn btn-primary btn-sm" id="btnAddUser">+ Akun</button>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Profil Tertaut</th>
+                <th>2FA</th>
+                <th class="text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="tab-logs" class="tab-panel hidden">
+        <div class="panel-head">
+          <h2>Log Aktivitas</h2>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-outline btn-icon-action hidden" id="btnLogArchives" title="Arsip Log CSV yang Direset" aria-label="Arsip Log CSV">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnRefreshLogs">Muat Ulang</button>
+            <button type="button" class="btn btn-danger-outline btn-icon-action superadmin-only hidden" id="btnResetLogs" title="Reset &amp; Arsipkan Log Aktivitas ke CSV" aria-label="Reset Log Aktivitas">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="log-stats-grid">
+          <div class="log-stat-card">
+            <span>Total Aktivitas</span>
+            <strong id="statTotalLogs">0</strong>
+          </div>
+          <div class="log-stat-card">
+            <span>Login Hari Ini</span>
+            <strong id="statTodayLogin">0</strong>
+          </div>
+          <div class="log-stat-card">
+            <span>Perubahan Hari Ini</span>
+            <strong id="statTodayChanges">0</strong>
+          </div>
+        </div>
+
+        <div class="log-toolbar">
+          <input id="logSearchInput" type="text" class="log-input" placeholder="Cari pengguna, aktivitas, atau keterangan..." />
+          <select id="logCategoryFilter" class="select-compact">
+            <option value="all">Semua Aktivitas</option>
+            <option value="auth">Login &amp; Keluar</option>
+            <option value="pegawai">Pegawai &amp; Divisi</option>
+            <option value="surat">Surat &amp; Kategori</option>
+            <option value="akun">Manajemen Akun</option>
+            <option value="keamanan">Keamanan &amp; Reset</option>
+          </select>
+          <input id="logDateFilter" type="date" class="select-compact" />
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="btnResetLogFilters">Reset</button>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table log-table">
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Pengguna</th>
+                <th>Aktivitas</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody"></tbody>
+          </table>
+        </div>
+        <div id="logPaginationBar" class="pagination-bar hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="photoLightbox" class="modal-backdrop lightbox-backdrop hidden">
+    <div class="lightbox-frame">
+      <div class="lightbox-topbar">
+        <div class="lightbox-meta">
+          <span id="lightboxCaption" class="lightbox-caption"></span>
+          <span id="lightboxCounter" class="lightbox-counter hidden">1 / 1</span>
+        </div>
+        <div class="lightbox-actions">
+          <a id="btnLightboxDownload" href="#" class="lightbox-icon-btn" title="Unduh Foto" aria-label="Unduh Foto" download>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </a>
+          <button type="button" id="btnLightboxShuffle" class="lightbox-icon-btn hidden" title="Ganti / Shuffle Foto Aktif" aria-label="Shuffle Foto">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+          <button type="button" id="btnLightboxDelete" class="lightbox-icon-btn danger hidden" title="Hapus Foto Ini" aria-label="Hapus Foto">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+          <button type="button" class="lightbox-icon-btn" data-close="photoLightbox" title="Tutup" aria-label="Tutup">&times;</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <button type="button" id="btnLightboxPrev" class="lightbox-nav-btn prev hidden" title="Foto Sebelumnya" aria-label="Foto Sebelumnya">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <img id="lightboxImg" src="" alt="Foto Pegawai" />
+        <button type="button" id="btnLightboxNext" class="lightbox-nav-btn next hidden" title="Foto Berikutnya" aria-label="Foto Berikutnya">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="previewModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl preview-modal">
+      <div class="modal-header">
+        <div>
+          <div class="preview-meta">
+            <span id="prevCatBadge" class="cat-dot-badge"></span>
+            <span id="prevNomor" class="muted-sm"></span>
+            <span id="prevTanggal" class="muted-sm"></span>
+          </div>
+          <h3 id="prevTitle">Preview Berkas</h3>
+        </div>
+        <div class="modal-header-actions">
+          <a id="prevDownloadLink" href="#" class="btn btn-outline btn-icon-action" title="Unduh Berkas" aria-label="Unduh Berkas" download>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </a>
+          <button id="prevMoveBtn" type="button" class="btn btn-primary btn-icon-action hidden" title="Pindah Berkas" aria-label="Pindah Berkas">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+          </button>
+          <a id="prevOpenTabLink" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-icon-action" title="Buka Preview di Tab Baru" aria-label="Buka Preview di Tab Baru">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </a>
+          <button id="prevDeleteBtn" type="button" class="btn btn-danger btn-icon-action" title="Hapus Berkas" aria-label="Hapus Berkas">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+          <button class="icon-close dark" data-close="previewModal" aria-label="Tutup">&times;</button>
+        </div>
+      </div>
+      <div id="previewStage" class="preview-stage"></div>
+    </div>
+  </div>
+
+  <div id="divisionModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="divisionModalTitle">Tambah Divisi</h3>
+        <button class="icon-close dark" data-close="divisionModal">&times;</button>
+      </div>
+      <form id="divisionForm" class="form-stack modal-pad">
+        <input type="hidden" id="divId" />
+        <div class="field">
+          <label>Nama Divisi</label>
+          <input id="divName" type="text" placeholder="Nama divisi" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Tingkat</label>
+            <select id="divLevel">
+              <option value="0">Level 0 - Kepala UPT</option>
+              <option value="1" selected>Level 1 - Fungsional / Seksi</option>
+              <option value="2">Level 2 - Sub-Unit</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Urutan</label>
+            <input id="divOrder" type="number" value="1" min="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Warna Aksen</label>
+          <div class="color-swatches" id="divColorSwatches"></div>
+          <input type="hidden" id="divColor" value="#1A499A" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="divisionModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="employeeModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h3 id="empModalTitle">Tambah Pegawai</h3>
+        <button class="icon-close dark" data-close="employeeModal">&times;</button>
+      </div>
+      <form id="employeeForm" class="form-stack modal-pad" enctype="multipart/form-data">
+        <div id="empDraftBar" class="draft-banner hidden">
+          <span>Draft terakhir dipulihkan</span>
+          <button type="button" class="btn-link" id="btnClearEmpDraft">Bersihkan</button>
+        </div>
+        <input type="hidden" id="empId" />
+        <div class="photo-upload-row">
+          <div id="empPhotoPreview" class="avatar-preview">FOTO</div>
+          <div class="field flex-1">
+            <label>Foto Pegawai</label>
+            <div class="photo-btn-row">
+              <input id="empPhotoInput" type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" />
+              <button type="button" class="btn btn-outline btn-sm" id="btnChoosePhoto">Pilih &amp; Atur Foto</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="btnRecropPhoto">Atur Posisi</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Nama Lengkap</label>
+            <input id="empNama" type="text" required />
+          </div>
+          <div class="field">
+            <label>NIP</label>
+            <input id="empNip" type="text" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Pangkat / Golongan</label>
+            <input id="empPangkat" type="text" placeholder="Penata Muda / III/a" required />
+          </div>
+          <div class="field">
+            <label>Jabatan</label>
+            <input id="empJabatan" type="text" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>UPT</label>
+            <input id="empUpt" type="text" value="Stasiun Geofisika Saumlaki" required />
+          </div>
+          <div class="field">
+            <label>TMT Pegawai</label>
+            <input id="empTmtCpns" type="date" required />
+          </div>
+        </div>
+        <div class="auto-calc-bar">
+          <span>Masa Kerja</span>
+          <strong id="empMasaKerjaPreview">-</strong>
+        </div>
+        <div id="empDivOrderRow" class="form-row-2">
+          <div class="field">
+            <label>Divisi</label>
+            <select id="empDivision"></select>
+          </div>
+          <div class="field">
+            <label>Urutan</label>
+            <input id="empSortOrder" type="number" value="1" min="0" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="employeeModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="cropModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Atur Posisi Foto</h3>
+        <button class="icon-close dark" data-close="cropModal">&times;</button>
+      </div>
+      <div class="modal-pad crop-pad">
+        <div class="crop-stage" id="cropStage">
+          <canvas id="cropCanvas" width="280" height="280"></canvas>
+          <div class="crop-ring-overlay"></div>
+        </div>
+        <div class="crop-controls">
+          <label for="cropZoom">Zoom</label>
+          <input id="cropZoom" type="range" min="1" max="3" step="0.02" value="1" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="cropModal">Batal</button>
+          <button type="button" class="btn btn-primary" id="btnApplyCrop">Terapkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="uploadDocModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Unggah Surat</h3>
+        <button class="icon-close dark" data-close="uploadDocModal">&times;</button>
+      </div>
+      <form id="uploadDocForm" class="form-stack modal-pad" enctype="multipart/form-data">
+        <div id="uploadDraftBar" class="draft-banner hidden">
+          <span>Draft unggahan dipulihkan</span>
+          <button type="button" class="btn-link" id="btnClearUploadDraft">Bersihkan</button>
+        </div>
+        <div class="field">
+          <label>Judul Surat <span class="req-star">*</span></label>
+          <input id="docTitle" type="text" placeholder="Judul surat" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Nomor Surat</label>
+            <input id="docNomor" type="text" placeholder="Nomor surat" />
+          </div>
+          <div class="field">
+            <label>Tanggal Surat</label>
+            <input id="docTanggal" type="date" />
+          </div>
+        </div>
+        <div class="field-disclaimer">Disclaimer: Harap pastikan kembali nomor dan tanggal surat sudah sesuai.</div>
+        <div class="field">
+          <label>Kategori Surat</label>
+          <select id="docCategory"></select>
+        </div>
+        <div class="field">
+          <label>Kategori Baru</label>
+          <input id="docNewCategory" type="text" placeholder="Opsional" />
+        </div>
+        <div class="field">
+          <label>Berkas Surat</label>
+          <input id="docFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" />
+          <div id="docFileDraftChip" class="file-draft-chip hidden">
+            <span id="docFileDraftName">-</span>
+            <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+              <button type="button" class="btn-link" id="btnPreviewDraftDoc" title="Preview Berkas di Tab Baru" aria-label="Preview Berkas di Tab Baru" style="display:inline-grid;place-items:center;padding:2px 4px">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              <button type="button" class="btn-link danger" id="btnRemoveCachedFile">Ganti</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="uploadDocModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Unggah</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="uploadOrphanModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Unggah ke Arsip Umum</h3>
+        <button class="icon-close dark" data-close="uploadOrphanModal">&times;</button>
+      </div>
+      <form id="uploadOrphanForm" class="form-stack modal-pad" enctype="multipart/form-data">
+        <div id="orphanDraftBar" class="draft-banner hidden">
+          <span>Draft unggahan dipulihkan</span>
+          <button type="button" class="btn-link" id="btnClearOrphanDraft">Bersihkan</button>
+        </div>
+        <div class="auto-calc-bar locked-cat-bar">
+          <span>Kategori</span>
+          <strong class="locked-cat-val">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Lain-lain
+          </strong>
+        </div>
+        <div class="field">
+          <label>Judul Surat / Berkas <span class="req-star">*</span></label>
+          <input id="orphanTitle" type="text" placeholder="Contoh: Draft SPMT Stasiun" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Nomor Surat</label>
+            <input id="orphanNomor" type="text" placeholder="Opsional" />
+          </div>
+          <div class="field">
+            <label>Tanggal Surat</label>
+            <input id="orphanTanggal" type="date" />
+          </div>
+        </div>
+        <div class="field-disclaimer">Disclaimer: Harap pastikan kembali nomor dan tanggal surat sudah sesuai.</div>
+        <div class="field">
+          <label>Berkas Surat</label>
+          <input id="orphanFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" />
+          <div id="orphanFileDraftChip" class="file-draft-chip hidden">
+            <span id="orphanFileDraftName">-</span>
+            <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+              <button type="button" class="btn-link" id="btnPreviewOrphanDraftDoc" title="Preview Berkas di Tab Baru" aria-label="Preview Berkas di Tab Baru" style="display:inline-grid;place-items:center;padding:2px 4px">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              <button type="button" class="btn-link danger" id="btnRemoveOrphanCachedFile">Ganti</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="uploadOrphanModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Unggah ke Lain-lain</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="assignOwnerModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="assignModalTitle">Tautkan Berkas ke Pegawai</h3>
+        <button class="icon-close dark" data-close="assignOwnerModal">&times;</button>
+      </div>
+      <form id="assignOwnerForm" class="form-stack modal-pad">
+        <input type="hidden" id="assignDocId" />
+        <div class="auto-calc-bar">
+          <span>Berkas</span>
+          <strong id="assignDocTitle" style="max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">-</strong>
+        </div>
+        <div class="field">
+          <label>Pegawai Pemilik</label>
+          <select id="assignEmpSelect" required></select>
+        </div>
+        <div class="field">
+          <label>Kategori Surat</label>
+          <select id="assignCatSelect" required></select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="assignOwnerModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnConfirmAssign">Simpan Tautan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="categoryModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="catModalTitle">Tambah Kategori</h3>
+        <button class="icon-close dark" data-close="categoryModal">&times;</button>
+      </div>
+      <form id="categoryForm" class="form-stack modal-pad">
+        <input type="hidden" id="catId" />
+        <div class="field">
+          <label>Nama Kategori</label>
+          <input id="catName" type="text" placeholder="Nama kategori" required />
+        </div>
+        <div class="field">
+          <label>Warna Label</label>
+          <div class="color-swatches" id="catColorSwatches"></div>
+          <input type="hidden" id="catColor" value="#1A499A" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="categoryModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="userModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="userModalTitle">Tambah Akun</h3>
+        <button class="icon-close dark" data-close="userModal">&times;</button>
+      </div>
+      <form id="userForm" class="form-stack modal-pad">
+        <input type="hidden" id="usrId" />
+        <div class="field">
+          <label>Nama Lengkap</label>
+          <input id="usrFullName" type="text" required />
+        </div>
+        <div class="field">
+          <label>Username</label>
+          <input id="usrUsername" type="text" required />
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <select id="usrRole">
+            <option value="pegawai">Pegawai</option>
+            <option value="super_admin">Admin</option>
+          </select>
+        </div>
+        <div id="usrLinkWrap" class="field">
+          <label>Tautkan ke Profil Pegawai</label>
+          <select id="usrLinkedEmp">
+            <option value="">Otomatis cocokkan nama</option>
+          </select>
+          <div id="usrMatchHint" class="match-hint hidden"></div>
+        </div>
+        <div id="usrAutoPassInfo" class="auto-calc-bar">
+          <span>Password Awal</span>
+          <strong>Dibuat otomatis acak</strong>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="userModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="twofaModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Keamanan 2FA</h3>
+        <button class="icon-close dark" data-close="twofaModal">&times;</button>
+      </div>
+      <div class="modal-pad form-stack">
+        <div class="twofa-status-row">
+          <span>Status 2FA</span>
+          <span id="twofaStatusBadge" class="pill-status">Nonaktif</span>
+        </div>
+
+        <div id="twofaOffPanel" class="form-stack">
+          <button type="button" class="btn btn-primary btn-full" id="btnStart2FA">Aktifkan 2FA</button>
+          <div id="twofaSetupBox" class="twofa-setup-box hidden">
+            <div id="twofaQrWrap" class="twofa-qr-wrap hidden">
+              <div id="twofaQrBox" class="twofa-qr-box"></div>
+              <span class="muted-sm">Scan dengan Google Authenticator</span>
+            </div>
+            <div class="field">
+              <label>Kunci Manual</label>
+              <div class="secret-copy-row">
+                <code id="twofaSecretCode" class="secret-code">-</code>
+                <button type="button" class="btn btn-outline btn-xs" id="btnCopySecret">Salin</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Kode 6 Digit dari Authenticator</label>
+              <input id="twofaVerifyInput" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="otp-input" />
+            </div>
+            <button type="button" class="btn btn-primary btn-full" id="btnConfirm2FA">Verifikasi &amp; Aktifkan</button>
+          </div>
+        </div>
+
+        <div id="twofaOnPanel" class="form-stack hidden">
+          <div class="field">
+            <label>Password Akun</label>
+            <input id="twofaDisablePassword" type="password" placeholder="Konfirmasi password" />
+          </div>
+          <button type="button" class="btn btn-danger btn-full" id="btnDisable2FA">Nonaktifkan 2FA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="myAccountModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Akun Saya</h3>
+        <button class="icon-close dark" data-close="myAccountModal">&times;</button>
+      </div>
+      <form id="myAccountForm" class="form-stack modal-pad">
+        <div class="field">
+          <label>Nama Lengkap</label>
+          <input id="myFullName" type="text" required />
+        </div>
+        <div class="field">
+          <label>Username</label>
+          <input id="myUsername" type="text" required />
+        </div>
+        <div class="field">
+          <label>Password Baru</label>
+          <input id="myNewPassword" type="password" placeholder="Kosongkan jika tidak diubah" />
+        </div>
+        <div class="field">
+          <label>Konfirmasi Password Baru</label>
+          <input id="myConfirmNewPassword" type="password" placeholder="Ulangi password baru" />
+        </div>
+        <div class="field">
+          <div class="label-with-link">
+            <label for="myCurrentPassword">Password Saat Ini</label>
+            <button type="button" class="btn-link superadmin-only hidden" id="btnOpenAdminResetPw">Lupa password? &rarr;</button>
+          </div>
+          <input id="myCurrentPassword" type="password" placeholder="Wajib diisi untuk simpan" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="myAccountModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Profil</button>
+        </div>
+        <div class="account-2fa-divider">
+          <div class="twofa-status-row">
+            <span>Keamanan 2FA</span>
+            <span id="myAccTwofaBadge" class="pill-status">Nonaktif</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-full btn-sm" id="btnOpen2FAFromAccount">Atur Keamanan 2FA</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="themeSettingsModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Pengaturan Tema</h3>
+        <button class="icon-close dark" data-close="themeSettingsModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-pad form-stack">
+        <div class="field">
+          <label>Gaya Tampilan</label>
+          <div class="theme-style-grid">
+            <button type="button" class="theme-style-btn" data-ui-style-pick="default">Default</button>
+            <button type="button" class="theme-style-btn" data-ui-style-pick="liquid_glass">Liquid Glass</button>
+          </div>
+        </div>
+        <div id="lgOpacityWrap" class="field">
+          <div class="label-with-link">
+            <label for="lgOpacityRange">Opasitas Kaca (1% - 90%)</label>
+            <strong id="lgOpacityValue" style="font-size:0.78rem">35%</strong>
+          </div>
+          <input id="lgOpacityRange" type="range" min="1" max="90" step="1" value="35" />
+        </div>
+        <div class="field">
+          <label>Palet Warna</label>
+          <div id="themePaletteGrid" class="palette-grid"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetThemeSettings">Reset Default</button>
+          <button type="button" class="btn btn-primary btn-sm" data-close="themeSettingsModal">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tempPasswordModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="tempPassTitle">Password Sementara</h3>
+        <button class="icon-close dark" data-close="tempPasswordModal">&times;</button>
+      </div>
+      <div class="modal-pad form-stack">
+        <div class="auto-calc-bar">
+          <span>Username</span>
+          <strong id="tempPassUser">-</strong>
+        </div>
+        <div class="field">
+          <label>Password Acak</label>
+          <div class="secret-copy-row">
+            <code id="tempPassValue" class="secret-code">-</code>
+            <button type="button" class="btn btn-outline btn-xs" id="btnCopyTempPass">Salin</button>
+          </div>
+        </div>
+        <div class="muted-sm">Berikan password ini ke pemilik akun untuk login pertama, lalu ubah lewat menu Akun Saya.</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-close="tempPasswordModal">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="onboardingModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <div>
+          <h3>Lengkapi Data Diri Pegawai</h3>
+          <p class="muted-sm" style="margin-top:2px">Profil Anda belum terdaftar di struktur organisasi.</p>
+        </div>
+        <button class="icon-close dark" data-close="onboardingModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="onboardingForm" class="form-stack modal-pad" enctype="multipart/form-data">
+        <div id="onbDraftBar" class="draft-banner hidden">
+          <span>Draft terakhir dipulihkan</span>
+          <button type="button" class="btn-link" id="btnClearOnbDraft">Bersihkan</button>
+        </div>
+        <div class="photo-upload-row">
+          <div id="onbPhotoPreview" class="avatar-preview">FOTO</div>
+          <div class="field flex-1">
+            <label>Foto Pegawai (Opsional)</label>
+            <div class="photo-btn-row">
+              <input id="onbPhotoInput" type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" />
+              <button type="button" class="btn btn-outline btn-sm" id="btnOnbChoosePhoto">Pilih &amp; Atur Foto</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="btnOnbRecropPhoto">Atur Posisi</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Nama Lengkap &amp; Gelar</label>
+            <input id="onbNama" type="text" placeholder="Contoh: Abdullah, S.Tr. Geof." required />
+          </div>
+          <div class="field">
+            <label>NIP</label>
+            <input id="onbNip" type="text" placeholder="18 digit NIP" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Pangkat / Golongan</label>
+            <input id="onbPangkat" type="text" placeholder="Penata Muda / III/a" required />
+          </div>
+          <div class="field">
+            <label>Jabatan</label>
+            <input id="onbJabatan" type="text" placeholder="Contoh: PMG Ahli Pertama" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>UPT</label>
+            <input id="onbUpt" type="text" value="Stasiun Geofisika Saumlaki" required />
+          </div>
+          <div class="field">
+            <label>TMT Pegawai</label>
+            <input id="onbTmtCpns" type="date" required />
+          </div>
+        </div>
+        <div class="auto-calc-bar">
+          <span>Masa Kerja</span>
+          <strong id="onbMasaKerjaPreview">-</strong>
+        </div>
+        <div class="field">
+          <label>Divisi</label>
+          <select id="onbDivision"></select>
+        </div>
+        <div id="onbError" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="onboardingModal">Nanti Saja</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitOnboarding">Simpan &amp; Masuk Struktur</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="guestbookQrModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>QR Code &amp; Sinkron Buku Tamu</h3>
+        <button class="icon-close dark" data-close="guestbookQrModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-pad form-stack">
+        <div id="gbQrPreviewWrap" class="twofa-qr-wrap hidden">
+          <div id="gbQrSvgBox" class="twofa-qr-box"></div>
+          <span class="muted-sm">Scan QR untuk mengisi Buku Tamu</span>
+          <div class="gb-qr-btn-row">
+            <a id="gbOpenFormLink" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-xs">Buka Google Form</a>
+            <button type="button" id="btnDownloadGbQr" class="btn btn-outline btn-xs" title="Unduh QR Code (PNG)" aria-label="Unduh QR Code">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="gbQrEmptyNote" class="empty-state" style="padding:14px">
+          Link Google Form belum diatur.
+        </div>
+
+        <form id="guestbookSettingsForm" class="form-stack superadmin-only hidden" style="padding-top:8px;border-top:1px solid var(--border)">
+          <div class="field">
+            <label for="gbGformUrl">Link Gform</label>
+            <div class="input-with-btn">
+              <input id="gbGformUrl" type="url" placeholder="https://docs.google.com/forms/d/e/..." />
+              <button type="button" class="btn btn-outline btn-xs" id="btnGenerateGbQr">Generate QR</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gbSheetCsvUrl">Link Publikasi Google Sheet</label>
+            <input id="gbSheetCsvUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" />
+          </div>
+          <div class="field">
+            <label for="gbSpreadsheetUrl">Link Spreadsheets</label>
+            <input id="gbSpreadsheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." />
+          </div>
+          <label class="mutasi-switch-wrap" for="gbAutoSyncToggle" style="justify-content:space-between;padding:4px 0">
+            <span class="mutasi-switch-label" style="color:var(--text)">Sinkronisasi Otomatis tiap 1 menit</span>
+            <input id="gbAutoSyncToggle" type="checkbox" class="mutasi-switch-input" />
+            <span class="mutasi-switch-track"><span class="mutasi-switch-knob"></span></span>
+          </label>
+          <div class="gb-guide-box">
+            <strong>Panduan Singkat Mirroring Google Form &amp; Spreadsheets:</strong>
+            <ol>
+              <li>Tempel link formulir di kolom <b>Link Gform</b> lalu klik <b>Generate QR</b> agar QR Code muncul.</li>
+              <li>Di Google Form klik tab <b>Responses</b> &rarr; buka <b>Google Sheets</b>. Salin link browser-nya ke kolom <b>Link Spreadsheets</b> agar tombol hijau <b>Spreadsheets &nearr;</b> langsung mengarah ke sana.</li>
+              <li>Di Google Sheets pilih <b>File &rarr; Share &rarr; Publish to web</b>, ubah format menjadi <b>CSV</b>, klik <b>Publish</b>, lalu tempel link-nya di kolom <b>Link CSV Google Sheet</b>.</li>
+              <li>Klik <b>Simpan Pengaturan</b>. Semua input, edit, dan hapus dilakukan lewat Google Form dan Spreadsheets, lalu otomatis termirror ke SISMI.</li>
+            </ol>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close="guestbookQrModal">Tutup</button>
+            <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="guestbookAddModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="gbModalTitle">Catat Buku Tamu</h3>
+        <button class="icon-close dark" data-close="guestbookAddModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="guestbookAddForm" class="form-stack modal-pad">
+        <input type="hidden" id="gbEditId" />
+        <div class="field">
+          <label for="gbNama">Nama Lengkap <span class="req-star">*</span></label>
+          <input id="gbNama" type="text" placeholder="Nama lengkap tamu" required />
+        </div>
+        <div class="field">
+          <label for="gbAsal">Asal <span class="req-star">*</span></label>
+          <input id="gbAsal" type="text" placeholder="Instansi / alamat asal" required />
+        </div>
+        <div class="field">
+          <label for="gbKeperluan">Keperluan <span class="req-star">*</span></label>
+          <input id="gbKeperluan" type="text" placeholder="Tujuan kunjungan" required />
+        </div>
+        <div class="field">
+          <label for="gbNomor">Nomor yang Bisa Dihubungi</label>
+          <input id="gbNomor" type="text" placeholder="08xxxxxxxxxx" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="guestbookAddModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="mutasiModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xs">
+      <div class="modal-header">
+        <h3>Mutasi Pegawai</h3>
+        <button class="icon-close dark" id="btnCloseMutasiModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="mutasiForm" class="form-stack modal-pad">
+        <div class="field">
+          <label for="mutasiTanggal">Tanggal Mutasi</label>
+          <input id="mutasiTanggal" type="date" required />
+        </div>
+        <div class="field">
+          <label for="mutasiUpt">UPT</label>
+          <input id="mutasiUpt" type="text" placeholder="Nama UPT tujuan" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelMutasiModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="mutasiAccessModal" class="modal-backdrop confirm-backdrop hidden">
+    <div class="modal-card modal-xs confirm-card">
+      <div class="confirm-body">
+        <div class="confirm-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h3>Akses Profil Dibatasi</h3>
+        <p id="mutasiAccessMessage" class="muted-sm">Anda tidak memiliki akses ke profil ini. Silakan hubungi Admin.</p>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-primary flex-1" data-close="mutasiAccessModal">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="sessionKickModal" class="modal-backdrop confirm-backdrop hidden">
+    <div class="modal-card modal-xs confirm-card">
+      <div class="confirm-body">
+        <div class="confirm-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h3>Sesi Berakhir</h3>
+        <p id="sessionKickMessage" class="muted-sm">Sesi Anda berakhir, login baru terdeteksi di perangkat atau tab lain.</p>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-primary flex-1" data-close="sessionKickModal">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal-backdrop confirm-backdrop hidden">
+    <div class="modal-card modal-xs confirm-card">
+      <div class="confirm-body">
+        <div id="confirmIconWrap" class="confirm-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h3 id="confirmTitle">Konfirmasi</h3>
+        <p id="confirmMessage" class="muted-sm">Anda yakin ingin melanjutkan?</p>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline flex-1" id="btnConfirmCancel">Batal</button>
+        <button type="button" class="btn btn-danger flex-1" id="btnConfirmOk">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="logArchivesModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Arsip Log Aktivitas</h3>
+        <button class="icon-close dark" data-close="logArchivesModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-pad form-stack">
+        <div id="logArchivesList" class="archive-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminResetPwModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xs">
+      <div class="modal-header">
+        <h3>Reset Password Admin</h3>
+        <button class="icon-close dark" data-close="adminResetPwModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="adminResetPwForm" class="form-stack modal-pad">
+        <div class="field">
+          <label for="adminResetNewPw">Password Baru</label>
+          <input id="adminResetNewPw" type="password" placeholder="Minimal 6 karakter" required />
+        </div>
+        <div class="field">
+          <label for="adminResetConfirmPw">Konfirmasi Password Baru</label>
+          <input id="adminResetConfirmPw" type="password" placeholder="Ulangi password baru" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="adminResetPwModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="screenTransitionVeil" class="screen-transition-veil hidden" aria-hidden="true"></div>
+  <div id="toastStack" class="toast-stack"></div>
+  <script src="/static/js/liquid-glass-theme.js?v=40"></script>
+  <script src="/static/js/app.js?v=43"></script>
+</body>
+</html>
