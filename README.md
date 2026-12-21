@@ -66,3 +66,17 @@ SISMI/
 ## Alur Update via GitHub (Cross-OS)
 - **Untuk Developer (Push Update):** Jalankan `GITHUB/update_version.bat` (Windows) atau `GITHUB/update_version.sh` (Linux/macOS). Folder `data/`, `venv/`, dan `config.local` otomatis dilindungi `.gitignore` sehingga tidak pernah ikut terunggah.
 - **Untuk PC Server / Pengguna (Tarik Update):** Jalankan `GITHUB GET UPDATE/get_git_update.bat` (Windows) atau `GITHUB GET UPDATE/get_git_update.sh` (Linux/macOS). Bekerja otomatis baik menggunakan `git pull` maupun unduh arsip `.zip` langsung (tanpa perlu memasang Git), serta **tidak menimpa** folder `data/`, `venv/`, maupun `config.local`.
+
+## Kustomisasi Nama Sistem & Instansi (Rebranding)
+Proyek ini dapat digunakan ulang oleh instansi atau tim lain dengan nama aplikasi sendiri (misalnya `DocuStaff`, `ArsipKu`, dan sebagainya). Berikut daftar bagian yang perlu disesuaikan:
+
+1. **Nama Aplikasi & Judul Halaman (`templates/index.html`):**
+   - Ubah teks `SISMI` dan `Sistem Inventarisasi Stasiun Geofisika Saumlaki` pada tag `<title>`, halaman login, topbar, dan sidebar.
+2. **Logo Aplikasi (`templates/smi-logo.png`):**
+   - Ganti file `templates/smi-logo.png` dengan logo instansi Anda (format PNG transparan, disarankan ukuran persegi seperti 512x512 px).
+3. **Judul Jendela Desktop (`desktop_app.py`):**
+   - Ubah teks `title="SISMI - ..."` pada fungsi `main()`.
+4. **Nama Instansi Default & Issuer 2FA (`app.py`):**
+   - Ubah `issuer="SISMI BMKG"` pada fungsi `build_otpauth_uri` jika ingin nama aplikasi di Google Authenticator ikut berubah.
+   - Ubah nilai default UPT `Stasiun Geofisika Saumlaki` pada `templates/index.html` dan `static/js/app.js`.
+   - (Opsional) Kosongkan daftar `TANIMBAR_EXTRA_EMPS` di bagian atas `app.py` sebelum menjalankan pertama kali agar database pegawai dimulai dari kondisi kosong.
