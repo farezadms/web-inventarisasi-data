@@ -881,7 +881,7 @@ def init_db():
     if cur.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         now = now_wit_str()
         seed_users = [
-            ("superadmin", hash_password("bmkg2026"), "Admin", "super_admin", "", 0, now),
+            ("superadmin", hash_password("admin123"), "Admin", "super_admin", "", 0, now),
             ("pegawai", hash_password("pegawai123"), "Pegawai Internal", "pegawai", "", 0, now),
         ]
         cur.executemany(
@@ -3649,7 +3649,7 @@ def cli_reset_superadmin():
     sa = conn.execute(
         "SELECT id, username, full_name FROM users WHERE role = 'super_admin' ORDER BY id ASC LIMIT 1"
     ).fetchone()
-    new_pw = "bmkg2026"
+    new_pw = "admin123"
     if sa:
         conn.execute(
             "UPDATE users SET password_hash = ?, totp_secret = '', totp_enabled = 0 WHERE id = ?",
