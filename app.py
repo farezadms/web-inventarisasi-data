@@ -45,12 +45,11 @@ FALLBACK_CATEGORY_NAME = "Lain-lain"
 PLACEHOLDER_NIP = "000000000000000000"
 
 TANIMBAR_EXTRA_EMPS = [
-    ("Bagas Mahendra Putra, S.Tr.Geof", PLACEHOLDER_NIP, "-", "PMG Pertama", "Stasiun Geofisika Saumlaki", "", 1),
-    ("Deni K. Eka Putra, S.Tr.Geof.", PLACEHOLDER_NIP, "-", "PMG Pertama", "Stasiun Geofisika Saumlaki", "", 2),
-    ("Albhilasel Bhara B., S.Tr.Inst.", PLACEHOLDER_NIP, "-", "PMG Pertama", "Stasiun Geofisika Saumlaki", "", 3),
-    ("Duta Dewa Anggoro, S.Tr.Geof.", PLACEHOLDER_NIP, "-", "PMG Pertama", "Stasiun Geofisika Saumlaki", "", 4),
-    ("I Gde K. Rizal A. Setiadi, S.Si.", PLACEHOLDER_NIP, "-", "PMG Pertama", "Stasiun Geofisika Saumlaki", "", 5),
-    ("Muhammad Naufal S., S.Tr.Geof.", PLACEHOLDER_NIP, "-", "PMG Pertama", "Stasiun Geofisika Saumlaki", "", 6),
+    ("Pegawai 1", PLACEHOLDER_NIP, "-", "Jabatan 1", "Unit Kerja", "", 1),
+    ("Pegawai 2", PLACEHOLDER_NIP, "-", "Jabatan 2", "Unit Kerja", "", 2),
+    ("Pegawai 3", PLACEHOLDER_NIP, "-", "Jabatan 3", "Unit Kerja", "", 3),
+    ("Pegawai 4", PLACEHOLDER_NIP, "-", "Jabatan 4", "Unit Kerja", "", 4),
+    ("Pegawai 5", PLACEHOLDER_NIP, "-", "Jabatan 5", "Unit Kerja", "", 5),
 ]
 
 def _load_dotenv_file():
@@ -900,6 +899,12 @@ def init_db():
             seed_divs
         )
         divs = {row["name"]: row["id"] for row in cur.execute("SELECT id, name FROM divisions").fetchall()}
+        cur.execute(
+            """INSERT INTO employees
+               (division_id, nama, nip, pangkat_golongan, jabatan, upt, tmt_cpns, photo_path, photo_original_path, sort_order, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, '', '', 1, ?)""",
+            (divs["Kepala UPT"], "Atasan 1", PLACEHOLDER_NIP, "-", "Pimpinan", "Unit Kerja", "", now)
+        )
 
         seed_cats = [
             ("SK Jabatan", "#182168", now),
@@ -926,10 +931,10 @@ def init_db():
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             seed_emps
         )
-        cur.execute("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('seeded_tanimbar_v13', '1')")
+        cur.execute("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('seeded_generic_v48', '1')")
 
     # One-time sync for existing databases: add the 6 Fungsional staff (excluding Netty & Fareza)
-    if not cur.execute("SELECT 1 FROM app_meta WHERE key = 'seeded_tanimbar_v13'").fetchone():
+    if not cur.execute("SELECT 1 FROM app_meta WHERE key = 'seeded_generic_v48'").fetchone():
         now = now_wit_str()
         fung_row = cur.execute(
             """SELECT id FROM divisions
@@ -959,7 +964,7 @@ def init_db():
                     (fung_id, nama, nip, pangkat, jab, upt, tmt, order, now)
                 )
                 existing_norms.add(core)
-        cur.execute("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('seeded_tanimbar_v13', '1')")
+        cur.execute("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('seeded_generic_v48', '1')")
 
     ensure_fallback_category(conn)
 
