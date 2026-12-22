@@ -81,5 +81,3 @@ Proyek ini dapat digunakan ulang oleh instansi atau tim lain dengan nama aplikas
    - Ubah nilai default UPT `Stasiun Geofisika Saumlaki` pada `templates/index.html` dan `static/js/app.js`.
    - (Opsional) Kosongkan daftar `TANIMBAR_EXTRA_EMPS` di bagian atas `app.py` sebelum menjalankan pertama kali agar database pegawai dimulai dari kondisi kosong.
 
-## Panduan Teknis, Keamanan & Prompting GitHub
-Detail lengkap mengenai arsitektur sistem, standar keamanan, alur deploy, serta pedoman prompting untuk pengembangan lanjutan tersedia di file [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md).
